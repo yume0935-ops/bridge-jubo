@@ -158,15 +158,22 @@ const PAGES = [
 ];
 const NAMES = ['1_표지', '2_예배순서', '3_소식', '4_섬김이', '5_순서지'];
 
-function draw() {
-  over = [];
-  T = THEMES[S.design] || THEMES.doodle;
+function paint(cv, key, page) {
+  T = THEMES[key];
   ({ accent: BLUE, ink: INK, gray: GRAY, line: LINE } = T);
-  PAGES.forEach((page, i) => {
-    c = $('view').children[i].firstChild.getContext('2d');
-    c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = T.bg; c.fillRect(0, 0, W, H); T.paper?.();
-    page();
-  });
+  c = cv.getContext('2d');
+  const k = cv.width / W;
+  c.setTransform(k, 0, 0, k, 0, 0); c.fillStyle = T.bg; c.fillRect(0, 0, W, H); T.paper?.();
+  page();
+}
+function draw() {
+  const chosen = THEMES[S.design] ? S.design : 'doodle';
+  for (const btn of $('design').children) {
+    paint(btn.firstChild, btn.value, PAGES[0]);
+    btn.setAttribute('aria-pressed', btn.value === chosen);
+  }
+  over = [];
+  PAGES.forEach((page, i) => paint($('view').children[i].firstChild, chosen, page));
   $('warn').textContent = over.length ? `글이 너무 길어 잘립니다: ${[...new Set(over)].join(', ')}`
     : !S.pastor ? '이름·연락처를 채우려면 아래 "불러오기"에서 설정 파일을 선택하세요.' : '';
 }
@@ -182,10 +189,13 @@ function store() {
 }
 
 /* ---------- 입력칸 ---------- */
-for (const [key, t] of Object.entries(THEMES)) $('design').add(new Option(t.name, key));
+for (const [key, t] of Object.entries(THEMES)) {
+  const btn = document.createElement('button'), cv = document.createElement('canvas');
+  btn.type = 'button'; btn.value = key; cv.width = 280; cv.height = 397;
+  btn.append(cv, t.name); btn.onclick = () => { S.design = key; store(); redraw(); };
+  $('design').append(btn);
+}
 if (location.hash.startsWith('#check-')) S.design = location.hash.slice(7);
-$('design').value = THEMES[S.design] ? S.design : 'doodle';
-$('design').onchange = () => { S.design = $('design').value; store(); redraw(); };
 for (const [group, fields] of Object.entries(FIELDS)) {
   const set = document.createElement('fieldset');
   set.innerHTML = `<legend>${group}</legend>`;
