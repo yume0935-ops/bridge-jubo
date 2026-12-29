@@ -173,7 +173,7 @@ function draw() {
     page();
   });
   $('warn').textContent = over.length ? `글이 너무 길어 잘립니다: ${[...new Set(over)].join(', ')}`
-    : !art.src ? '처음이라면 아래 "불러오기"에서 받은 설정 파일을 먼저 선택하세요.' : '';
+    : !S.pastor ? '이름·연락처를 채우려면 아래 "불러오기"에서 설정 파일을 선택하세요.' : '';
 }
 async function redraw() {
   // 한글 웹폰트는 쓰는 글자를 알려줘야 내려받는다
@@ -248,6 +248,6 @@ async function start() {
     document.title = `check over=[${over}] jpg=${bytes}`;
   }
 }
-// 그림은 공개 코드에 넣지 않는다: 이 컴퓨터의 art.js 또는 불러온 설정 파일에서 온다
+// 그림은 art.js(사용자 결정으로 공개 배포에 포함) 또는 불러온 설정 파일에서 온다
 const artSrc = S.art || (typeof ART === 'string' ? ART : '');
 if (artSrc) { art.onload = art.onerror = start; art.src = artSrc; } else start();
