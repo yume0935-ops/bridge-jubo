@@ -7,7 +7,7 @@
 main{display:flex;gap:20px;padding:16px;max-width:1100px;margin:auto;align-items:flex-start}
 form{flex:1;min-width:0}#view{flex:1;min-width:0;max-width:480px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
 fieldset{border:0;background:#fff;border-radius:12px;margin:0 0 12px;padding:14px}legend{float:left;width:100%;font-weight:700;margin-bottom:8px}
-label{display:block;clear:both;font-size:13px;margin-bottom:8px}input,textarea{display:block;width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #ccd;border-radius:8px}
+label{display:block;clear:both;font-size:13px;margin-bottom:8px}input,textarea,select{display:block;width:100%;font:inherit;font-size:16px;padding:8px;border:1px solid #ccd;border-radius:8px}
 button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 16px;background:#0a8cf0;color:#fff;cursor:pointer;display:inline-block;font-size:15px}
 canvas{width:100%;display:block;border-radius:6px}#view button{margin:6px 0 18px;background:#444}
 #warn{color:#b00020;font-weight:700}
@@ -19,6 +19,7 @@ body.check #view div{width:560px}body.check button{display:none}
 <form onsubmit="return false">
   <fieldset><legend>주보 저장</legend>
     <label>주일 날짜 (호수·대표기도는 날짜에 맞춰 바뀝니다)<input type="date" id="date"></label>
+    <label>디자인<select id="design"></select></label>
     <button type="button" id="all">JPG 5장 저장</button> <p id="warn" role="alert"></p>
   </fieldset>
   <div id="fields"></div>
@@ -28,5 +29,5 @@ body.check #view div{width:560px}body.check button{display:none}
 </form>
 <div id="view"></div>
 </main>
-<script src="art.js"></script><script src="calc.js"></script><script src="내설정.js"></script><script src="app.js"></script>
+<script src="art.js"></script><script src="calc.js"></script><script src="themes.js"></script><script src="내설정.js"></script><script src="app.js"></script>
 </body></html>

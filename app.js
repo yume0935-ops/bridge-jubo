@@ -7,7 +7,7 @@ const FIELDS = {
 };
 const DEFAULT = {
   reading: '누가복음 22장 15절', sermon: '원하고 원하였노라', song1: '보혈을 지나', song2: '그럼에도 불구하고', closing: '나는 믿네', after: '',
-  news: '', past: '', art: '', newbies: '', prayerList: '', birthdays: '', fixed: {},
+  news: '', past: '', art: '', design: 'doodle', newbies: '', prayerList: '', birthdays: '', fixed: {},
   pastor: '', head: '', headTitle: '집사', president: '', secretaryGeneral: '', clerk: '', leader: '', pastorPhone: '', presidentPhone: '',
   time: '오후 1시 30분', place: '2청년부실', insta: 'B.R.G.youth',
   verse: '포로 된 자에게 자유를,\n눈 먼 자에게 다시 보게 함을 전파하며\n눌린 자를 자유롭게 하고\n주의 은혜의 해를\n전파하게 하려 하심이라', verseRef: '누가복음 4:18-19',
@@ -22,7 +22,8 @@ const lines = s => s.split('\n').map(x => x.trim()).filter(Boolean);
 const who = (name, title) => name ? `${name} ${title}` : '';
 
 /* ---------- 그리기 (560 x 794, 저장은 2배) ---------- */
-const W = 560, H = 794, BLUE = '#0a8cf0', INK = '#232326', GRAY = '#6b6f78', LINE = '#d3d6db';
+const W = 560, H = 794;
+let T = THEMES.doodle, BLUE = T.accent, INK = T.ink, GRAY = T.gray, LINE = T.line;
 const art = new Image();
 let c, over = [];
 function font(size, weight = 400, hand) { c.font = `${weight} ${size}px ${hand ? "Gaegu" : "'Noto Sans KR'"}, sans-serif`; }
@@ -66,8 +67,11 @@ function picture(y, h) {
   const w = h * art.width / art.height;
   c.globalCompositeOperation = 'multiply'; c.drawImage(art, (W - w) / 2, y, w, h); c.globalCompositeOperation = 'source-over';
 }
-const title = (s, y = 82) => { text(s, W / 2, y, 36, { w: 900, color: BLUE }); star(62, y - 18, 11); star(498, y - 6, 9); };
-const section = (s, y) => { text(s, 40, y, 20, { w: 700, color: BLUE, align: 'left' }); line(40, y + 11, W - 40); };
+const title = (s, y = 82) => { text(s, W / 2, y, 36, { w: 900, color: BLUE }); T.deco(y); };
+const section = (s, y) => {
+  if (T.sectionColor) { font(20, 700); c.fillStyle = T.sectionColor; c.fillRect(34, y - 21, c.measureText(s).width + 12, 29); }
+  text(s, 40, y, 20, { w: 700, color: BLUE, align: 'left' }); line(40, y + 11, W - 40);
+};
 
 function order() {
   return [['신앙 고백', '사도신경', '다같이'], ['여는 찬양', '인도자', who(S.leader, '인도자')],
@@ -80,7 +84,7 @@ function table(y, rows, widths, h = 30) {
   rows.forEach((r, i) => {
     let x = 40;
     r.forEach((cell, j) => {
-      if (i === 0) { c.fillStyle = '#e3f1fd'; c.fillRect(x, top, widths[j], h); }
+      if (i === 0) { c.fillStyle = T.head; c.fillRect(x, top, widths[j], h); }
       c.strokeStyle = LINE; c.lineWidth = 1; c.strokeRect(x, top, widths[j], h);
       text(cell, x + widths[j] / 2, top + h / 2 + 4.5, 12.5, { w: i ? 400 : 700, max: widths[j] - 6 });
       x += widths[j];
@@ -90,18 +94,7 @@ function table(y, rows, widths, h = 30) {
 }
 
 const PAGES = [
-  function cover() {
-    const [y, m, d] = date.split('-').map(Number);
-    text(`${y}년 ${m}월 ${d}일`, 40, 52, 16, { w: 500, align: 'left' });
-    text(`제 ${issueNo(date)}호`, W - 40, 52, 16, { w: 500, align: 'right' });
-    text('브릿지', W / 2, 150, 84, { w: 700, color: BLUE, hand: true });
-    text('청년예배', W / 2, 232, 84, { w: 700, color: BLUE, hand: true });
-    text('누구나 환영합니다', W / 2, 282, 24, { w: 700 });
-    picture(300, 398);
-    star(52, 275, 15); star(505, 225, 11); star(522, 292, 9);
-    text(`매주 주일 ${S.time}`, W / 2, 732, 24, { w: 700, color: BLUE });
-    text(`${S.place}  |  인스타 ${S.insta}`, W / 2, 762, 14, { color: GRAY });
-  },
+  function cover() { T.cover(); },
   function worship() {
     title('예배 순서');
     order().forEach((r, i) => {
@@ -149,7 +142,7 @@ const PAGES = [
   function sheet() {
     text(`${date.replace(/-/g, '.')}(주일)`, W / 2, 46, 17, { w: 500 });
     text('2청년 예배순서', W / 2, 84, 30, { w: 900, color: BLUE });
-    star(62, 68, 11); star(498, 76, 9);
+    T.deco(84);
     const rows = [['사도신경', ''], ['찬  양', [S.song1, S.song2].filter(Boolean).join(' · ')],
       ...order().slice(2).map(r => [r[0], r[1] || r[2]])];
     rows.forEach(([a, b], i) => {
@@ -159,7 +152,7 @@ const PAGES = [
       line(70, y + 13, W - 70, LINE, 1.2, [5, 4]);
     });
     if (S.after.trim()) { text('2부 순서', W / 2, 468, 16, { w: 700, color: BLUE }); block(S.after, W / 2, 474, 480, 54, 14, { align: 'center', name: '2부 순서' }); }
-    picture(530, 220);
+    T.small();
     text(`인스타 ${S.insta}  |  Y.H.CHURCH / B.R.G 청년부`, W / 2, 774, 13, { color: GRAY });
   }
 ];
@@ -167,9 +160,11 @@ const NAMES = ['1_표지', '2_예배순서', '3_소식', '4_섬김이', '5_순�
 
 function draw() {
   over = [];
+  T = THEMES[S.design] || THEMES.doodle;
+  ({ accent: BLUE, ink: INK, gray: GRAY, line: LINE } = T);
   PAGES.forEach((page, i) => {
     c = $('view').children[i].firstChild.getContext('2d');
-    c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = '#f7f7f5'; c.fillRect(0, 0, W, H);
+    c.setTransform(2, 0, 0, 2, 0, 0); c.fillStyle = T.bg; c.fillRect(0, 0, W, H); T.paper?.();
     page();
   });
   $('warn').textContent = over.length ? `글이 너무 길어 잘립니다: ${[...new Set(over)].join(', ')}`
@@ -177,7 +172,7 @@ function draw() {
 }
 async function redraw() {
   // 한글 웹폰트는 쓰는 글자를 알려줘야 내려받는다
-  const all = Object.values(S).join('') + document.body.textContent + '0123456789년월일호주청목사부장회총무서기';
+  const all = Object.values(S).join('') + document.body.textContent + '0123456789년월일호주청목사부장회총무서기love' + Object.values(THEMES).map(t => t.words || '').join('');
   await Promise.all(["700 84px Gaegu", "400 16px 'Noto Sans KR'", "500 16px 'Noto Sans KR'", "700 16px 'Noto Sans KR'", "900 36px 'Noto Sans KR'"]
     .map(f => document.fonts.load(f, all + '브릿지청년예배'))).catch(() => {});
   draw();
@@ -187,6 +182,10 @@ function store() {
 }
 
 /* ---------- 입력칸 ---------- */
+for (const [key, t] of Object.entries(THEMES)) $('design').add(new Option(t.name, key));
+if (location.hash.startsWith('#check-')) S.design = location.hash.slice(7);
+$('design').value = THEMES[S.design] ? S.design : 'doodle';
+$('design').onchange = () => { S.design = $('design').value; store(); redraw(); };
 for (const [group, fields] of Object.entries(FIELDS)) {
   const set = document.createElement('fieldset');
   set.innerHTML = `<legend>${group}</legend>`;
@@ -240,10 +239,10 @@ $('import').onchange = async e => {
   } catch { $('warn').textContent = '불러올 수 없는 파일입니다.'; }
 };
 
-if (location.hash === '#check') document.body.classList.add('check');
+if (location.hash.startsWith('#check')) document.body.classList.add('check');
 async function start() {
   await redraw();
-  if (location.hash === '#check') {
+  if (location.hash.startsWith('#check')) {
     const bytes = $('view').querySelector('canvas').toDataURL('image/jpeg').length;
     document.title = `check over=[${over}] jpg=${bytes}`;
   }
