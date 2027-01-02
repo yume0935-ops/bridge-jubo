@@ -2,13 +2,13 @@ const FIELDS = {
   '이번 주 예배': { reading: '성경 봉독', sermon: '설교 제목', song1: '찬양 1', song2: '찬양 2', closing: '찬양 & 기도', prayerNow: '대표기도 (이 날짜만 바꿀 때)', after: '2부 순서*' },
   '소식': { news: '새로운 소식* (소식 사이는 한 줄 띄우고, 첫 줄은 제목)', past: '지난 소식*', newbies: '새신자*' },
   '명단 (한 번만 입력)': { prayerList: '대표기도 순서* (한 줄에 한 명, 첫 사람이 2027-01-10)', birthdays: '생일* (01-15 이름)' },
-  '섬김이 · 연락처': { pastor: '담당목사', head: '부장', headTitle: '부장 직분', president: '회장', secretaryGeneral: '총무', clerk: '서기', leader: '찬양 인도자', pastorPhone: '목사 연락처', presidentPhone: '회장 연락처' },
+  '섬김이 · 연락처': { pastor: '담당목사', head: '부장', headTitle: '부장 직분', staff: '간사', president: '회장', secretaryGeneral: '총무', clerk: '서기', leader: '찬양 인도자', pastorPhone: '목사 연락처', presidentPhone: '회장 연락처' },
   '고정 내용': { time: '예배시간', place: '예배장소', insta: '인스타', verse: '주제말씀*', verseRef: '말씀 구절', motto: '표어*' }
 };
 const DEFAULT = {
   reading: '누가복음 22장 15절', sermon: '원하고 원하였노라', song1: '보혈을 지나', song2: '그럼에도 불구하고', closing: '나는 믿네', after: '',
   news: '', past: '', art: '', design: 'doodle', newbies: '', prayerList: '', birthdays: '', fixed: {},
-  pastor: '', head: '', headTitle: '집사', president: '', secretaryGeneral: '', clerk: '', leader: '', pastorPhone: '', presidentPhone: '',
+  pastor: '', head: '', headTitle: '집사', staff: '', president: '', secretaryGeneral: '', clerk: '', leader: '', pastorPhone: '', presidentPhone: '',
   time: '오후 1시 30분', place: '2청년부실', insta: 'B.R.G.youth',
   verse: '포로 된 자에게 자유를,\n눈 먼 자에게 다시 보게 함을 전파하며\n눌린 자를 자유롭게 하고\n주의 은혜의 해를\n전파하게 하려 하심이라', verseRef: '누가복음 4:18-19',
   motto: '청년 예수의 가치와 문화를\n세워가는 삶을 추구하자!'
@@ -135,9 +135,9 @@ const PAGES = [
     text(`${who(S.pastor, '목사')}   ${S.pastorPhone}`, 40, 562, 15, { align: 'left', max: 230 });
     text(`${who(S.president, '회장')}   ${S.presidentPhone}`, W - 40, 562, 15, { align: 'right', max: 230 });
     section('부서 섬김이', 620);
-    table(648, [['직분', '담당목사', '부장', '회장', '총무', '서기', '찬양 인도자'],
-      ['성명', who(S.pastor, '목사'), who(S.head, S.headTitle), who(S.president, '청년'), who(S.secretaryGeneral, '청년'), who(S.clerk, '청년'), who(S.leader, '청년')]],
-    [48, 72, 72, 72, 72, 72, 72], 36);
+    const team = [['담당목사', who(S.pastor, '목사')], ['부장', who(S.head, S.headTitle)], ['간사', who(S.staff, '간사')], ['회장', who(S.president, '청년')],
+      ['총무', who(S.secretaryGeneral, '청년')], ['서기', who(S.clerk, '청년')], ['찬양 인도자', who(S.leader, '청년')]].filter(([role, name]) => role !== '간사' || name);
+    table(648, [['직분', ...team.map(t => t[0])], ['성명', ...team.map(t => t[1])]], [40, ...team.map(() => 440 / team.length)], 36);
   },
   function sheet() {
     text(`${date.replace(/-/g, '.')}(주일)`, W / 2, 46, 17, { w: 500 });
